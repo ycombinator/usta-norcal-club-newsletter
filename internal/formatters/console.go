@@ -30,7 +30,7 @@ func (c *ConsoleFormatter) FormatRecent(data *PreparedData, cfg Config) error {
 		for _, rec := range data.DataFile.PastMatches {
 			table.Append([]string{
 				dataFileDateDisplay(rec.Date),
-				data.DataFile.OrgShortName + " " + rec.GenderEmoji + rec.Level + rec.Superscript,
+				appendCaptain(data.DataFile.OrgShortName+" "+rec.GenderEmoji+rec.Level+rec.Superscript, rec.Captain),
 				consoleOutcome(rec),
 				consoleLocOpponent(rec.IsHome, rec.Opponent),
 			})
@@ -70,7 +70,7 @@ func (c *ConsoleFormatter) FormatUpcoming(data *PreparedData, cfg Config) error 
 			}
 			table.Append([]string{
 				date,
-				data.DataFile.OrgShortName + " " + rec.GenderEmoji + rec.Level + rec.Superscript,
+				appendCaptain(data.DataFile.OrgShortName+" "+rec.GenderEmoji+rec.Level+rec.Superscript, rec.Captain),
 				locOpponent,
 			})
 		}
@@ -89,6 +89,13 @@ func (c *ConsoleFormatter) FormatUpcoming(data *PreparedData, cfg Config) error 
 	str.WriteString("\n")
 	fmt.Fprint(cfg.Writer, str.String())
 	return nil
+}
+
+func appendCaptain(team, captain string) string {
+	if captain == "" {
+		return team
+	}
+	return team + " (" + captain + ")"
 }
 
 func consoleOutcome(rec PastMatchRecord) string {
@@ -124,7 +131,7 @@ func formatAnnotatedMatch(am AnnotatedMatch, org *usta.Organization, names *OrgN
 	opponent.LoadOrganization(context.Background())
 
 	date = m.Date.Format("Mon, Jan 02")
-	first = ourTeam.Organization.ShortName() + " " + ourTeam.ShortName()
+	first = appendCaptain(ourTeam.Organization.ShortName()+" "+ourTeam.ShortName(), ourTeam.Captain)
 	opName := opponentDisplayName(names, reader, writer, opponent.Organization)
 
 	locator := "vs."
@@ -162,7 +169,7 @@ func formatFutureMatch(m usta.Match, org *usta.Organization, names *OrgNames, re
 	opponent.LoadOrganization(context.Background())
 
 	date = m.Date.Format("Mon, Jan 02 03:04 PM")
-	first = ourTeam.Organization.ShortName() + " " + ourTeam.ShortName()
+	first = appendCaptain(ourTeam.Organization.ShortName()+" "+ourTeam.ShortName(), ourTeam.Captain)
 	opName := opponentDisplayName(names, reader, writer, opponent.Organization)
 
 	locator := "vs."

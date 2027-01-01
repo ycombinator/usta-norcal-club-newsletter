@@ -27,6 +27,7 @@ type PastMatchRecord struct {
 	GenderEmoji  string `json:"gender_emoji"`
 	Level        string `json:"level"`
 	Superscript  string `json:"superscript,omitempty"`   // team suffix: "A", "B", etc.
+	Captain      string `json:"captain,omitempty"`       // home/club team captain name
 	IsHome       bool   `json:"is_home"`
 	Opponent     string `json:"opponent"`
 	IsWin        bool   `json:"is_win,omitempty"`
@@ -44,6 +45,7 @@ type FutureMatchRecord struct {
 	GenderEmoji  string `json:"gender_emoji"`
 	Level        string `json:"level"`
 	Superscript  string `json:"superscript,omitempty"`
+	Captain      string `json:"captain,omitempty"`       // home/club team captain name
 	IsHome       bool   `json:"is_home"`
 	Opponent     string `json:"opponent"`
 	LocationNote string `json:"location_note,omitempty"` // alternate location for away extra-team matches
@@ -76,6 +78,7 @@ func buildPastRecord(am AnnotatedMatch, org *usta.Organization, names *OrgNames,
 		GenderEmoji: d.GenderEmoji(),
 		Level:       d.Level,
 		Superscript: suffixForTeam(org, ourTeam),
+		Captain:     ourTeam.Captain,
 		IsHome:      isHome,
 		Opponent:    opponentDisplayName(names, reader, writer, opponent.Organization),
 		MatchType:   matchTypeToString(am.Annotation.MatchType),
@@ -113,6 +116,7 @@ func buildFutureRecord(m usta.Match, org *usta.Organization, names *OrgNames, lo
 		GenderEmoji:  d.GenderEmoji(),
 		Level:        d.Level,
 		Superscript:  suffixForTeam(org, ourTeam),
+		Captain:      ourTeam.Captain,
 		IsHome:       isHome,
 		Opponent:     opponentDisplayName(names, reader, writer, opponent.Organization),
 		LocationNote: locationNote,
@@ -193,6 +197,7 @@ func (df *DataFile) ToRecentResultsData() RecentResultsData {
 			GenderEmoji:     rec.GenderEmoji,
 			Level:           rec.Level,
 			TeamSuperscript: teamSuperscript(rec.Superscript),
+			Captain:         rec.Captain,
 			LocatorEmoji:    locationEmoji(rec.IsHome),
 			OpponentName:    rec.Opponent,
 			Tag:             matchTypeTag(matchTypeFromString(rec.MatchType)),
@@ -285,6 +290,7 @@ func (df *DataFile) ToUpcomingMatchesData() UpcomingMatchesData {
 			GenderEmoji:     rec.GenderEmoji,
 			Level:           rec.Level,
 			TeamSuperscript: teamSuperscript(rec.Superscript),
+			Captain:         rec.Captain,
 			OpponentName:    rec.Opponent,
 			Tag:             matchTypeTag(matchTypeFromString(rec.MatchType)),
 		}

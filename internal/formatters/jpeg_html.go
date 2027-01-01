@@ -25,6 +25,7 @@ type ResultRow struct {
 	Level           string
 	TeamSuperscript template.HTML
 	DaytimeEmoji    string
+	Captain         string
 	OutcomeText     string
 	IsWin           bool
 	IsRainedOut     bool
@@ -57,6 +58,7 @@ type CalendarMatch struct {
 	Level           string
 	TeamSuperscript template.HTML
 	DaytimeEmoji    string
+	Captain         string
 	OpponentName    string
 	Tag             string
 }
@@ -149,6 +151,7 @@ func BuildRecentResultsData(org *usta.Organization, matches []AnnotatedMatch, na
 			Level:           d.Level,
 			TeamSuperscript: teamSuperscript(suffixForTeam(org, ourTeam)),
 			DaytimeEmoji:    d.DaytimeEmoji(),
+			Captain:         ourTeam.Captain,
 			LocatorEmoji:    locationEmoji(isHome),
 			OpponentName:    opponentDisplayName(names, reader, writer, opponent.Organization),
 			Tag:             matchTypeTag(am.Annotation.MatchType),
@@ -245,6 +248,7 @@ func BuildUpcomingMatchesData(org *usta.Organization, matches []usta.Match, name
 			Level:           d.Level,
 			TeamSuperscript: teamSuperscript(suffixForTeam(org, ourTeam)),
 			DaytimeEmoji:    d.DaytimeEmoji(),
+			Captain:         ourTeam.Captain,
 			OpponentName:    opponentDisplayName(names, reader, writer, opponent.Organization),
 			Tag:             matchTypeTag(matchTypeFromString(m.MatchTypeHint)),
 		}
@@ -366,6 +370,7 @@ const recentResultsHTML = `<!DOCTYPE html>
   .tag { background-color: yellow; padding: 1px 6px; border-radius: 4px; font-style: italic; }
   .footnotes { font-size: 16px; font-style: italic; text-align: right; margin-top: 10px; color: #666; }
   .team-col { font-size: 22px; font-weight: bold; }
+  .captain { font-size: 16px; font-weight: normal; font-style: italic; color: #555; }
   .opponent { font-weight: bold; }
 </style>
 </head>
@@ -376,7 +381,7 @@ const recentResultsHTML = `<!DOCTYPE html>
     {{range .Rows}}
     <tr>
       <td class="day-label {{if .IsWeekend}}weekend{{end}}">{{.DayLabel}}</td>
-      <td class="team-col">{{.GenderEmoji}}{{.Level}}{{.TeamSuperscript}}{{.DaytimeEmoji}}</td>
+      <td class="team-col">{{.GenderEmoji}}{{.Level}}{{.TeamSuperscript}}{{.DaytimeEmoji}}{{if .Captain}} <span class="captain">({{.Captain}})</span>{{end}}</td>
       <td class="outcome {{if .IsRainedOut}}rainedout{{else if .IsWin}}win{{else}}loss{{end}}">{{if .IsRainedOut}}🌧️{{else if .IsIncomplete}}{{.OutcomeText}}*{{else}}{{.OutcomeText}}{{end}}</td>
       <td>{{.LocatorEmoji}}</td>
       <td class="opponent">{{.OpponentName}}</td>
@@ -434,6 +439,7 @@ const upcomingMatchesHTML = `<!DOCTYPE html>
   .weekend { color: red; }
   .match-entry { margin-bottom: 2px; }
   .match-time { font-weight: bold; }
+  .match-captain { font-size: 14px; font-style: italic; color: #555; }
   .match-opponent { font-weight: bold; }
   .tag { background-color: yellow; padding: 1px 4px; border-radius: 4px; font-style: italic; font-size: 14px; }
   .footnotes { font-size: 14px; font-style: italic; text-align: right; margin-top: 10px; color: #666; }
@@ -457,6 +463,7 @@ const upcomingMatchesHTML = `<!DOCTYPE html>
           {{if .Tag}}<span class="tag" style="display:block; text-align:center">{{.Tag}}</span>{{end}}
           {{.LocatorEmoji}}{{.FootnoteMark}} <span class="match-time">{{.Time}}</span><br>
           {{.GenderEmoji}} {{.Level}}{{.TeamSuperscript}}{{.DaytimeEmoji}}<br>
+          {{if .Captain}}<div class="match-captain">{{.Captain}}</div>{{end}}
           <span class="match-opponent">{{.OpponentName}}</span>
         </div>
         {{end}}
