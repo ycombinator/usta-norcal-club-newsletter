@@ -39,7 +39,7 @@ func (p *PDFFormatter) FormatRecent(data *PreparedData, cfg Config) error {
 			rec := rec
 			setRowColor(i, m)
 			date := dataFileDateDisplay(rec.Date)
-			teamStr := data.DataFile.OrgShortName + " " + rec.GenderEmoji + rec.Level + rec.Superscript
+			teamStr := appendCaptain(data.DataFile.OrgShortName+" "+rec.GenderEmoji+rec.Level+rec.Superscript, rec.Captain)
 			outcome := consoleOutcome(rec)
 			locOpponent := consoleLocOpponent(rec.IsHome, rec.Opponent)
 			m.Row(8, func() {
@@ -102,7 +102,7 @@ func (p *PDFFormatter) FormatUpcoming(data *PreparedData, cfg Config) error {
 			if rec.Time != "" {
 				date += " " + dataFileMatchTime(rec.Time)
 			}
-			teamStr := data.DataFile.OrgShortName + " " + rec.GenderEmoji + rec.Level + rec.Superscript
+			teamStr := appendCaptain(data.DataFile.OrgShortName+" "+rec.GenderEmoji+rec.Level+rec.Superscript, rec.Captain)
 			locOpponent := consoleLocOpponent(rec.IsHome, rec.Opponent)
 			if rec.LocationNote != "" {
 				locOpponent += " (at " + rec.LocationNote + ")"

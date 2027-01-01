@@ -13,6 +13,8 @@ import (
 
 	"github.com/PuerkitoBio/goquery"
 	"github.com/pkg/errors"
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
 )
 
 const (
@@ -39,6 +41,7 @@ type Team struct {
 	Organization *Organization `json:"organization"`
 	Name         string        `json:"name"`
 	Code         string        `json:"code,omitempty"`
+	Captain      string        `json:"captain,omitempty"`
 	Matches      []Match       `json:"matches"`
 	Extra        bool          `json:"extra,omitempty"`
 
@@ -87,6 +90,7 @@ func LoadTeam(ctx context.Context, id int) (*Team, error) {
 		nameCell := doc.Find("table tbody tr td b").First().Parent()
 		cellText := strings.TrimSpace(nameCell.Text())
 		t.Code = strings.TrimSpace(strings.TrimPrefix(cellText, t.Name))
+		t.Captain = parseCaptain(doc)
 
 		teamCache.set(cacheKey, t)
 
@@ -439,4 +443,48 @@ func parseOutcome(outcome string) (string, int, int, error) {
 	}
 
 	return verb, int(winnerPoints), int(loserPoints), nil
+}
+
+// parseCaptain extracts the primary captain name from a USTA NorCal team page.
+// Team pages render the captain in a leaf div such as:
+//
+//	<div>Captain: <a href="playermatches.asp?id=..."><b>Last, First</b></a>...</div>
+func parseCaptain(doc *goquery.Document) string {
+	var captain string
+	doc.Find("div").EachWithBreak(func(_ int, sel *goquery.Selection) bool {
+		if sel.Find("div").Length() > 0 {
+			return true
+		}
+		text := strings.TrimSpace(sel.Text())
+		if !strings.HasPrefix(text, "Captain:") {
+			return true
+		}
+		name := strings.TrimSpace(sel.Find("a[href*='playermatches.asp']").First().Text())
+		if name != "" {
+			captain = formatCaptainName(name)
+			return false
+		}
+		return true
+	})
+	return captain
+}
+
+func formatCaptainName(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	if parts := strings.SplitN(raw, ",", 2); len(parts) == 2 {
+		last := strings.TrimSpace(parts[0])
+		first := strings.TrimSpace(parts[1])
+		if first != "" && last != "" {
+			raw = first + " " + last
+		}
+	}
+	// Normalize ALL-CAPS names (e.g. "SAXON, KRISTEN") while preserving
+	// mixed-case surnames such as "McKinney".
+	if raw == strings.ToUpper(raw) {
+		raw = cases.Title(language.English).String(strings.ToLower(raw))
+	}
+	return raw
 }
